@@ -1,0 +1,5 @@
+# Data and output locations, relative to the repository root (override with --set paths.<key>=...).
+mmfi_root: data/MMFi_Dataset      # contains E01 ... E04
+xroom_root: data                  # contains XRoom/ (https://huggingface.co/datasets/damnguyenquynhhoa/XRoom)
+work_dir: work                    # caches, retrieval outputs, checkpoints, predictions
+weights_dir: weights              # released checkpoints

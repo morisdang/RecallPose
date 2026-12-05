@@ -1,0 +1,6 @@
+# MM-Fi Protocol 2 (13 actions).
+_base_: e04.yaml
+name: mmfi_p2
+actions: [A01, A06, A07, A08, A09, A10, A11, A12, A15, A16, A24, A25, A26]
+source_model: {checkpoint: weights/source/pose_e01e03_p2.pt}
+classifier: {checkpoint: weights/classifier/adc_e01e03_p2_seed43.pt}

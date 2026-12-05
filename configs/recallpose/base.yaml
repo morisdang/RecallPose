@@ -1,0 +1,45 @@
+# Shared RecallPose settings. Experiment files override individual keys.
+seed: 42                 # adapter seed; the paper averages seeds 42, 43, 44
+loader_seed: null        # shuffling seed of the adaptation windows; null = seed - 41 (42 -> 1, 43 -> 2, 44 -> 3)
+batch_size: 8
+num_workers: 8
+
+data:
+  window: 33
+  stride: 16
+
+source_model:
+  checkpoint: weights/source/pose_e01e03.pt
+classifier:
+  checkpoint: weights/classifier/adc_e01e03_seed43.pt
+  double_center: true     # false = plain ACF descriptor (appendix preprocessing table)
+  # training (scripts/train_classifier.py); windows of 33 frames, stride 33
+  seed: 43
+  loader_seed: 1
+  epochs: 40
+  warmup_epochs: 1
+  batch_size: 16
+  lr: 3.0e-4
+  min_lr_ratio: 0.1
+  weight_decay: 0.02
+  label_smoothing: 0.1   # the checkpoint after the last epoch is kept
+
+retrieval:
+  route: classifier      # classifier (Top-K of the A-DC posterior) | all | gt (diagnostic only)
+  topk: 5
+  seed: 42
+
+adapter:
+  environment_scale: 0.1
+  hidden_dim: 128
+  dropout: 0.1
+  pose_residual_max_m: 0.5
+  root_residual_max_m: 0.5
+
+adapt:
+  epochs: 20
+  warmup_epochs: 1
+  lr: 1.0e-4
+  weight_decay: 0.02
+  select: last           # keep the adapter after the last epoch
+  loss_weights: {pose: 1.0, root: 1.0, bone: 0.05}

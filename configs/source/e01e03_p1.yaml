@@ -1,0 +1,4 @@
+# Source estimator for MM-Fi Protocol 1 (14 actions).
+_base_: e01e03.yaml
+name: source_e01e03_p1
+actions: [A02, A03, A04, A05, A13, A14, A17, A18, A19, A20, A21, A22, A23, A27]

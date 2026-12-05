@@ -1,0 +1,3 @@
+_base_: e04.yaml
+name: e04_k1
+retrieval: {topk: 1}

@@ -1,0 +1,38 @@
+diff --git a/model/omniwipose.py b/model/omniwipose.py
+index fcd9754..6c0d810 100644
+--- a/model/omniwipose.py
++++ b/model/omniwipose.py
+@@ -5,6 +5,7 @@ import scipy.sparse as sp
+ import torch
+ import torch.nn as nn
+ import torch.nn.functional as F
++from torch.nn import init
+ from einops import rearrange, repeat
+ from timm.models.layers import trunc_normal_
+ 
+@@ -591,10 +592,24 @@ class _ResChebGC(nn.Module):
+         return residual + out
+ 
+ 
++class LayerNorm(nn.Module):
++    # GraFormer layer norm (unbiased std, eps outside the root), as used by the trained checkpoints
++    def __init__(self, features, eps=1e-6):
++        super(LayerNorm, self).__init__()
++        self.a_2 = nn.Parameter(torch.ones(features))
++        self.b_2 = nn.Parameter(torch.zeros(features))
++        self.eps = eps
++
++    def forward(self, x):
++        mean = x.mean(-1, keepdim=True)
++        std = x.std(-1, keepdim=True)
++        return self.a_2 * (x - mean) / (std + self.eps) + self.b_2
++
++
+ class SublayerConnection(nn.Module):
+     def __init__(self, size, dropout):
+         super(SublayerConnection, self).__init__()
+-        self.norm = nn.LayerNorm(size)
++        self.norm = LayerNorm(size)
+         self.dropout = nn.Dropout(dropout)
+ 
+     def forward(self, x, sublayer):

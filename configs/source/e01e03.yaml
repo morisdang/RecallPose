@@ -1,0 +1,20 @@
+# Source estimator (TinyNeXt CSI encoder + GraFormer + dual-path transformer + root localizer),
+# trained on labelled MM-Fi E01-E03 (S01-S30); the checkpoint after the last epoch is kept.
+name: source_e01e03
+seed: 42
+loader_seed: 0
+num_workers: 8
+data:
+  window: 33
+  stride: 16
+  splits:
+    train: {scene: [E01, E02, E03]}
+train:
+  epochs: 50
+  warmup_epochs: 5
+  lr: 3.0e-4
+  weight_decay: 0.02
+  batch_size: 8          # effective batch
+  micro_batch_size: 4    # gradients accumulated over batch_size / micro_batch_size steps
+  loss_weights: {frame_relative: 1.0, final_relative: 1.0, root_position: 2.0,
+                 relative_velocity: 0.5, motion_amplitude: 0.25, bone: 0.1, residual_anchor: 0.01}

@@ -1,0 +1,33 @@
+[workspace]
+name = "recallpose"
+channels = ["conda-forge"]
+platforms = ["linux-64"]
+version = "1.0.0"
+
+[dependencies]
+python = "3.11.*"
+numpy = ">=2.4,<3"
+scipy = ">=1.17,<2"
+pyyaml = ">=6.0,<7"
+einops = ">=0.8,<0.9"
+tqdm = ">=4.67,<5"
+
+[pypi-dependencies]
+torch = { version = "==2.10.0", index = "https://download.pytorch.org/whl/cu128" }
+torchvision = { version = "==0.25.0", index = "https://download.pytorch.org/whl/cu128" }
+
+# Extra packages of the six backbones in baselines/backbones (pixi run -e backbones ...).
+[feature.backbones.pypi-dependencies]
+timm = "==1.0.27"   # the DT-Pose checkpoints pickle timm modules of this version
+opencv-python-headless = ">=4.10,<5"
+scikit-learn = ">=1.8,<2"
+pandas = ">=3.0,<4"
+
+[environments]
+backbones = ["backbones"]
+
+[tasks]
+retrieve = "python scripts/retrieve.py"
+adapt = "python scripts/adapt.py"
+evaluate = "python scripts/evaluate.py"
+score = "python scripts/score.py"

@@ -1,0 +1,7 @@
+data/
+work/
+weights/
+__pycache__/
+*.pyc
+.pixi/
+baselines/backbones/third_party/
