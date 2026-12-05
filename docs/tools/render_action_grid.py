@@ -1,10 +1,10 @@
-"""Animated dataset preview: a grid of XRoom actions, each shown as depth image | Wi-Fi CSI | 3D reference pose.
+"""Animated dataset preview: a grid of XRoom actions, each shown as Wi-Fi CSI | 3D reference pose.
 
     pixi run python docs/tools/render_action_grid.py --root data/XRoom --subject S01 \
         --gif ../wifi-csi-3d-pose-dataset/assets/xroom_actions.gif
 
 The pose is drawn in camera coordinates (pelvis moves with the body); each panel keeps fixed axes centred on
-its recording, with the floor at the lowest foot. All panels share the time axis. Needs ffmpeg, matplotlib, pillow.
+its recording, with the floor at the lowest foot. All panels share the time axis. Needs ffmpeg and matplotlib.
 """
 
 import argparse
@@ -16,7 +16,6 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 import numpy as np  # noqa: E402
 import scipy.io as sio  # noqa: E402
-from PIL import Image  # noqa: E402
 
 REPO = Path(__file__).resolve().parents[2]
 FPS = 10
@@ -40,15 +39,7 @@ def load(rec, n):
     csi[~np.isfinite(csi)] = np.nan
     lo, hi = np.nanpercentile(csi, [2, 98])
     csi = np.nan_to_num(np.clip(csi, lo, hi), nan=float(np.nanmedian(csi)))
-    depth = []
-    for f in range(len(gt)):
-        d = np.asarray(Image.open(rec / f"depth/frame{f + 1:03d}.png")).astype(np.float32)
-        d = d.reshape(240, 2, 320, 2).max(axis=(1, 3))                      # 2x2 max: fills the sensor's dot grid
-        depth.append(d)
-    depth = np.stack(depth)
-    far = np.percentile(depth[depth > 0], 99)
-    depth = np.where(depth > 0, 1.0 - np.clip(depth / far, 0, 1), 0.0)      # near = bright, no reading = black
-    return gt, csi, depth
+    return gt, csi
 
 
 def main():
@@ -67,26 +58,23 @@ def main():
     actions = args.actions.split(",")
     n = int(args.seconds * FPS)
     data = [load(REPO / args.root / args.subject / a, n) for a in actions]
-    n = min(n, *(len(g) for g, _, _ in data))
+    n = min(n, *(len(g) for g, _ in data))
     rows = -(-len(actions) // args.cols)
 
-    cw, ch = 5.4 * args.scale, 2.3 * args.scale   # one cell: depth | CSI | pose
+    cw, ch = 3.8 * args.scale, 2.3 * args.scale   # one cell: CSI | pose
     fig = plt.figure(figsize=(cw * args.cols, ch * rows), dpi=90)
     cells = []
-    for i, (a, (gt, csi, depth)) in enumerate(zip(actions, data)):
+    for i, (a, (gt, csi)) in enumerate(zip(actions, data)):
         r, c = divmod(i, args.cols)
         x0, y0 = c / args.cols, 1 - (r + 1) / rows
         sx, sy = 1 / args.cols, 1 / rows
-        ax_d = fig.add_axes([x0 + 0.02 * sx, y0 + 0.06 * sy, 0.34 * sx, 0.74 * sy])
-        ax_c = fig.add_axes([x0 + 0.37 * sx, y0 + 0.06 * sy, 0.28 * sx, 0.74 * sy])
-        ax_p = fig.add_axes([x0 + 0.64 * sx, y0 + 0.00 * sy, 0.36 * sx, 0.86 * sy], projection="3d")
+        ax_c = fig.add_axes([x0 + 0.04 * sx, y0 + 0.06 * sy, 0.42 * sx, 0.74 * sy])
+        ax_p = fig.add_axes([x0 + 0.48 * sx, y0 + 0.00 * sy, 0.52 * sx, 0.86 * sy], projection="3d")
         fig.text(x0 + 0.5 * sx, y0 + 0.88 * sy, f"{a}  {NAMES[int(a[1:]) - 1]}", ha="center",
                  fontsize=11 * args.scale, family="serif")
-        im_d = ax_d.imshow(depth[0], cmap="gray", vmin=0, vmax=1, aspect="auto"); ax_d.axis("off")
         im_c = ax_c.imshow(csi[:, :600], aspect="auto", cmap="jet", origin="lower")
         cur = ax_c.axvline(0, color="white", lw=1.2); ax_c.set_xticks([]); ax_c.set_yticks([])
         if i == 0:
-            ax_d.set_title("Depth", fontsize=9 * args.scale, family="serif")
             ax_c.set_title("CSI amplitude", fontsize=9 * args.scale, family="serif")
         # fixed per-recording axes in camera coordinates: x right, y down, z depth -> plot (x, z, up)
         cx, cz = gt[:n, 0, 0].mean(), gt[:n, 0, 2].mean()
@@ -95,7 +83,7 @@ def main():
         ax_p.view_init(elev=10, azim=-80); ax_p.set_box_aspect((1, 1, 1.43), zoom=1.25)
         ax_p.set_xticklabels([]); ax_p.set_yticklabels([]); ax_p.set_zticklabels([])
         lines = [ax_p.plot([], [], [], color=COLOR, lw=1.8 * args.scale ** 0.5)[0] for _ in BONES]
-        cells.append((gt, csi, depth, im_d, im_c, cur, lines))
+        cells.append((gt, csi, im_c, cur, lines))
     w, h = fig.canvas.get_width_height()
 
     outputs = []
@@ -109,8 +97,7 @@ def main():
     procs = [subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgba", "-s", f"{w}x{h}",
                                "-r", str(FPS), "-i", "-", *o], stdin=subprocess.PIPE) for o in outputs]
     for f in range(n):
-        for gt, csi, depth, im_d, im_c, cur, lines in cells:
-            im_d.set_data(depth[f])
+        for gt, csi, im_c, cur, lines in cells:
             lo = max(0, min((f - 30) * 10, csi.shape[1] - 600))
             im_c.set_data(csi[:, lo:lo + 600]); cur.set_xdata([f * 10 - lo] * 2)
             x, y, z = gt[f, :, 0], gt[f, :, 2], -gt[f, :, 1]
