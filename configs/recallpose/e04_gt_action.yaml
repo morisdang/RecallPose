@@ -1,0 +1,5 @@
+# Diagnostic row: retrieval restricted to the true action of each target recording.
+# Evaluation only, with the adapters trained by e04.yaml.
+_base_: e04.yaml
+name: e04_gt_action
+retrieval: {route: gt}

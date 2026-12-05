@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RecallPose</title>
+<meta name="description" content="RecallPose: Label-Free Wi-Fi 3D Pose Adaptation via Action-Guided CSI–Pose Retrieval">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;700&family=Noto+Sans:wght@400;500;700&family=JetBrains+Mono&display=swap" rel="stylesheet">
+<style>
+  :root { --fg:#222; --muted:#666; --bg:#fff; --soft:#f5f6f8; --line:#e3e5e8; --accent:#1f6feb; --good:#1a7f37; --btn:#363636; --btn-fg:#fff; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --fg:#e6e6e6; --muted:#a0a0a0; --bg:#15171a; --soft:#1e2125; --line:#30343a; --accent:#58a6ff; --good:#3fb950; --btn:#e6e6e6; --btn-fg:#15171a; } }
+  :root[data-theme="dark"] { --fg:#e6e6e6; --muted:#a0a0a0; --bg:#15171a; --soft:#1e2125; --line:#30343a; --accent:#58a6ff; --good:#3fb950; --btn:#e6e6e6; --btn-fg:#15171a; }
+  * { box-sizing:border-box; }
+  html { -webkit-text-size-adjust:100%; }
+  body { margin:0; background:var(--bg); color:var(--fg); font-family:"Noto Sans",system-ui,sans-serif; line-height:1.65; }
+  a { color:var(--accent); text-decoration:none; } a:hover { text-decoration:underline; }
+  .wrap { max-width:960px; margin:0 auto; padding:0 16px; }
+  header.hero { text-align:center; padding:56px 0 20px; }
+  h1 { font-family:"Google Sans",sans-serif; font-size:clamp(2.2rem,6vw,3.2rem); margin:0; letter-spacing:.5px; }
+  .subtitle { font-family:"Google Sans",sans-serif; font-size:clamp(1.1rem,2.8vw,1.55rem); font-weight:500; line-height:1.35; margin:6px auto 18px; max-width:820px; }
+  .authors { font-size:1.08rem; } .authors span { white-space:nowrap; margin:0 .4em; }
+  .affil, .venue { color:var(--muted); font-size:.98rem; }
+  .venue { font-style:italic; margin-top:2px; }
+  .note { color:var(--muted); font-size:.85rem; }
+  .buttons { display:flex; flex-wrap:wrap; gap:10px; justify-content:center; margin:18px 0 6px; }
+  .pill { display:inline-flex; text-decoration:none !important; flex-direction:column; align-items:center; background:var(--btn); color:var(--btn-fg); border-radius:999px; padding:7px 22px; font-family:"Google Sans",sans-serif; font-weight:500; line-height:1.2; }
+  .pill.off { opacity:.55; cursor:not-allowed; }
+  .pill small { font-size:.7rem; font-weight:400; opacity:.85; }
+  section { padding:28px 0; border-top:1px solid var(--line); }
+  section.first { border-top:0; padding-top:8px; }
+  h2 { font-family:"Google Sans",sans-serif; font-size:1.7rem; text-align:center; margin:0 0 16px; }
+  .abstract p { text-align:justify; margin:0 auto; max-width:820px; }
+  figure { margin:0; }
+  figure img, figure video { width:100%; height:auto; display:block; border-radius:8px; background:var(--soft); }
+  .light-bg img { background:#fff; padding:6px; }
+  figcaption { color:var(--muted); font-size:.93rem; text-align:center; margin-top:10px; }
+  .stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:16px; }
+  .card { background:var(--soft); border:1px solid var(--line); border-radius:12px; padding:20px; text-align:center; }
+  .card .label { font-family:"Google Sans",sans-serif; font-weight:500; font-size:1.05rem; }
+  .card .vals { font-size:clamp(1.5rem,5vw,2rem); font-weight:700; margin:6px 0 2px; font-variant-numeric:tabular-nums; }
+  .card .before { color:var(--muted); font-weight:500; }
+  .card .after { color:var(--good); }
+  .card .unit { font-size:1rem; font-weight:400; color:var(--muted); }
+  .grid2 { display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:16px; }
+  .legend-red { color:#d1242f; font-weight:700; } .legend-green { color:var(--good); font-weight:700; }
+  pre { background:var(--soft); border:1px solid var(--line); border-radius:8px; padding:16px; overflow-x:auto; font-family:"JetBrains Mono",monospace; font-size:.85rem; line-height:1.5; margin:0; }
+  footer { border-top:1px solid var(--line); padding:24px 0 40px; text-align:center; color:var(--muted); font-size:.85rem; }
+  @media (max-width:480px) { header.hero { padding-top:36px; } section { padding:22px 0; } .abstract p { text-align:left; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="hero">
+  <h1>RecallPose</h1>
+  <p class="subtitle">Label-Free Wi-Fi 3D Pose Adaptation via Action-Guided CSI&ndash;Pose Retrieval</p>
+  <div class="authors">
+    <span>Quynh-Hoa N. Dam</span>
+    <span>Phuc H. Nguyen</span>
+    <span>Cuong D. Do</span>
+    <span>Van Dinh Nguyen<sup>*</sup></span>
+  </div>
+  <div class="affil">GREEN-X and College of Engineering &amp; Computer Science, VinUniversity</div>
+  <div class="note"><sup>*</sup>Corresponding author</div>
+  <div class="venue">Under review</div>
+  <div class="buttons">
+    <span class="pill off" aria-disabled="true">Paper<small>coming soon</small></span>
+    <a class="pill" href="https://github.com/morisdang/RecallPose">Code<small>GitHub</small></a>
+    <a class="pill" href="https://github.com/morisdang/wifi-csi-3d-pose-dataset">Dataset<small>XRoom</small></a>
+  </div>
+</header>
+
+<section class="first">
+  <figure>
+    <video src="static/videos/recallpose.mp4" autoplay muted loop playsinline preload="auto"></video>
+    <figcaption>A squat recording of a held-out subject in MM-Fi E04, an environment unseen during source training: depth image (reference only), Wi-Fi CSI, and the 3D pose estimated from Wi-Fi by RecallPose. Green: ground truth; red: prediction.</figcaption>
+  </figure>
+</section>
+
+<section class="abstract">
+  <h2>Abstract</h2>
+  <p>Wi-Fi 3D pose estimation supports exercise monitoring without cameras or wearables, but changes in the deployment environment degrade models, and retraining requires synchronized pose labels from that environment. We introduce RecallPose, which adapts without target pose labels by retrieving paired source channel state information (CSI) and 3D poses for actions predicted from target recordings. These pairs supply pose and root supervision to an environment adapter and residual heads while the source estimator stays frozen. Action-cycle timing persists despite environment-dependent amplitude changes, enabling a CSI-motion embedding to retrieve source clips within predicted action candidates. We evaluate on three held-out subjects in MM-Fi's E04 environment and 81 recordings from three participants in our new self-collected dataset, called XRoom, using unlabeled recordings for adaptation. Compared with the frozen source model, RecallPose reduces pelvis-relative mean per-joint position error (relative MPJPE) to 113.00&nbsp;mm and Procrustes-aligned MPJPE (PA-MPJPE) to 96.65&nbsp;mm on E04, while raising the share of recordings with in-phase predicted articulation to 46.5%. On XRoom, relative MPJPE and PA-MPJPE reach 138.60&nbsp;mm and 113.73&nbsp;mm, respectively. Both errors are lower than those of existing adaptation baselines on both datasets. Across three MM-Fi action protocols, RecallPose achieves the best PA-MPJPE, percentage of correct keypoints, and motion-correlation results among evaluated Wi-Fi pose models, and the lowest MPJPE in two protocols, with adaptation and online inference on an NVIDIA Jetson Orin NX.</p>
+</section>
+
+<section>
+  <h2>Motivation</h2>
+  <figure class="light-bg">
+    <img src="static/images/motivation.png" alt="The same motion produces different CSI patterns in different rooms" loading="lazy">
+    <figcaption>The same motion produces different CSI in different rooms, so an estimator trained in one room loses accuracy in another.</figcaption>
+  </figure>
+</section>
+
+<section>
+  <h2>Results</h2>
+  <p class="note" style="text-align:center;margin:0 0 12px">Frozen source model &rarr; RecallPose</p>
+  <h3 style="text-align:center;font-family:'Google Sans',sans-serif;font-weight:500;margin:0 0 10px">MM-Fi E04 (held-out subjects)</h3>
+  <div class="stats">
+    <div class="card">
+      <div class="label">Relative MPJPE</div>
+      <div class="vals"><span class="before">124.40</span> &rarr; <span class="after">113.00</span> <span class="unit">mm</span></div>
+      <div class="note">lower is better</div>
+    </div>
+    <div class="card">
+      <div class="label">PA-MPJPE</div>
+      <div class="vals"><span class="before">110.05</span> &rarr; <span class="after">96.65</span> <span class="unit">mm</span></div>
+      <div class="note">lower is better</div>
+    </div>
+  </div>
+  <h3 style="text-align:center;font-family:'Google Sans',sans-serif;font-weight:500;margin:22px 0 10px">XRoom</h3>
+  <div class="stats">
+    <div class="card">
+      <div class="label">Relative MPJPE</div>
+      <div class="vals"><span class="before">145.34</span> &rarr; <span class="after">138.60</span> <span class="unit">mm</span></div>
+      <div class="note">lower is better</div>
+    </div>
+    <div class="card">
+      <div class="label">PA-MPJPE</div>
+      <div class="vals"><span class="before">120.98</span> &rarr; <span class="after">113.73</span> <span class="unit">mm</span></div>
+      <div class="note">lower is better</div>
+    </div>
+  </div>
+  <figure style="margin-top:24px">
+    <img src="static/images/frames.png" alt="Depth image, Wi-Fi CSI and 3D pose estimated by RecallPose at three time points of one MM-Fi E04 squat recording." style="width:100%;border-radius:8px;background:#fff" loading="lazy">
+    <figcaption>The same recording at three time points (tallest, median and lowest ground-truth body height). Poses are estimated from Wi-Fi CSI alone.</figcaption>
+  </figure>
+</section>
+
+<section>
+  <h2>XRoom data collection</h2>
+  <figure class="light-bg">
+    <img src="static/images/testbed.png" alt="XRoom data-collection setup" loading="lazy">
+    <figcaption>(a) Room with the subject position; (b) Netgear WNDR4300 transmitter; (c) TP-Link TL-WDR4300 (N750) receiver running the Atheros CSI Tool, with an Intel RealSense D435i camera for reference poses; (d) device placement.</figcaption>
+  </figure>
+</section>
+
+<section>
+  <h2>Citation</h2>
+<pre><code>@inproceedings{dam2027recallpose,
+  title     = {RecallPose: Label-Free Wi-Fi 3D Pose Adaptation via Action-Guided CSI--Pose Retrieval},
+  author    = {Dam, Quynh-Hoa N. and Nguyen, Phuc H. and Do, Cuong D. and Nguyen, Van Dinh},
+  year      = {2027}
+}</code></pre>
+</section>
+
+</div>
+<footer>
+  <div class="wrap">This page is adapted from the <a href="https://github.com/nerfies/nerfies.github.io">Nerfies</a> project page template, licensed under <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.</div>
+</footer>
+</body>
+</html>

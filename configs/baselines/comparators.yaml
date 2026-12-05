@@ -1,0 +1,15 @@
+# Test-time adaptation comparators (Table "Adaptation comparison"). Data come from the experiment
+# config passed with --config (adapt split = unlabeled target CSI, test split = scored recordings);
+# every method starts from that config's frozen source estimator.
+prepared_dir: work/comparators_prepared   # source-prepared TTT-CSI / SFDA-HPE models, shared by all targets
+seed: 42
+export_batch_size: 4
+prepare:                 # source preparation on labelled E01-E03, windows of 33 frames, stride 33, batch 1
+  epochs: 3
+  lr: {ttt_csi: 1.0e-4, sfda_hpe: 1.0e-3}
+target_epochs:           # TTT-CSI / SFDA-HPE epochs over the unlabeled target CSI, per target scene;
+  E04: 20                # the last epoch is reported (AdaBN always uses one pass of statistics)
+  XRoom: 7
+adabn_chunk: 64          # frames per forward call while pooling BatchNorm statistics
+ttt_csi: {lr: 1.0e-5, chunk: 64, mask_width: 23}
+sfda_hpe: {lr: {source: 1.0e-4, intermediate: 1.0e-5, target: 1.0e-4}, mask_width: 6, ema: 0.999}

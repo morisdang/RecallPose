@@ -1,0 +1,4 @@
+# All 27 actions, uniform medoid weights (no action prior).
+_base_: e04.yaml
+name: e04_k27
+retrieval: {route: all, topk: 27}

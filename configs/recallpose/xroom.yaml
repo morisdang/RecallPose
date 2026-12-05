@@ -1,0 +1,20 @@
+# XRoom (our dataset): the MM-Fi E01-E03 source model, unlabeled adaptation on all XRoom recordings.
+# XRoom has no held-out subject group, so there is no selection: the paper reports the adapter after
+# the first epoch (warm-up epoch, learning rate 1e-4).
+_base_: base.yaml
+name: xroom
+classifier: {checkpoint: weights/classifier/adc_e01e03_seed44.pt}
+data:
+  splits:
+    source: {scene: [E01, E02, E03]}
+    target: {scene: XRoom}
+    adapt:  {scene: XRoom, labels: false}
+    test:   {scene: XRoom}
+adapt:
+  epochs: 1
+  select: last
+report_subsets:
+  XRoom: [S01, S02, S03]
+# Backbone portability (baselines/backbones/adapt_backbone.py): the same adapter on six other backbones,
+# trained for a fixed 7 epochs and reported after the last one.
+backbone_epochs: 7

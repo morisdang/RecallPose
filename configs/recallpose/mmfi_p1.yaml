@@ -1,0 +1,6 @@
+# MM-Fi Protocol 1 (14 actions): source model, classifier, source memory and target all use these actions.
+_base_: e04.yaml
+name: mmfi_p1
+actions: [A02, A03, A04, A05, A13, A14, A17, A18, A19, A20, A21, A22, A23, A27]
+source_model: {checkpoint: weights/source/pose_e01e03_p1.pt}
+classifier: {checkpoint: weights/classifier/adc_e01e03_p1_seed43.pt}

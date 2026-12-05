@@ -1,0 +1,34 @@
+diff --git a/model/model.py b/model/model.py
+index e9ed943..6c083c4 100644
+--- a/model/model.py
++++ b/model/model.py
+@@ -226,7 +226,7 @@ class CustomTransformerEncoderLayer(nn.Module):
+ 
+ 
+ class ViT_Pose_Decoder(torch.nn.Module):
+-    def __init__(self, encoder : MAE_Encoder, keypoints=17, coor_num=3, token_num=285, dataset='mmfi-csi', num_person=1) -> None:
++    def __init__(self, encoder : MAE_Encoder, keypoints=17, coor_num=3, token_num=285, dataset='mmfi-csi', num_person=1, freeze_encoder=True) -> None:
+         super().__init__()
+         self.keypoints = keypoints
+         self.dataset = dataset
+@@ -239,8 +239,9 @@ class ViT_Pose_Decoder(torch.nn.Module):
+         self.transformer = encoder.transformer
+         self.layer_norm = encoder.layer_norm
+         self.emb_dim = self.cls_token.size()[2]
+-        for p in self.parameters():
+-            p.requires_grad = False
++        if freeze_encoder:
++            for p in self.parameters():
++                p.requires_grad = False
+ 
+         # Task Prompt
+         self.pose_prompt = nn.Parameter(torch.zeros(self.emb_dim, self.keypoints*self.num_person))
+@@ -285,7 +286,7 @@ class ViT_Pose_Decoder(torch.nn.Module):
+             x = x.view(-1, self.emb_dim, self.keypoints).permute(0,2,1)  
+        
+         # GCN
+-        adj = self.adj_matrix.to(feature.device)
++        adj = self.adj_matrix.to(features.device)
+         x = self.gconv1(x, adj)
+         x = self.gconv2(x, adj)
+         x = self.gconv3(x, adj)

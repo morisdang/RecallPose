@@ -1,0 +1,14 @@
+# MM-Fi E04 (Table "MM-Fi"): source E01-E03, unlabeled adaptation on E04 S31-S34,
+# selection on E04 S35-S37, results reported on E04 S38-S40 and S31-S40.
+_base_: base.yaml
+name: e04
+data:
+  splits:
+    source: {scene: [E01, E02, E03]}
+    target: {scene: E04}                                       # retrieval runs on every E04 recording
+    adapt:  {scene: E04, subjects: [S31, S32, S33, S34], labels: false}
+    val:    {scene: E04, subjects: [S35, S36, S37]}
+    test:   {scene: E04}
+report_subsets:
+  S31-S40: [S31, S32, S33, S34, S35, S36, S37, S38, S39, S40]
+  S38-S40: [S38, S39, S40]
