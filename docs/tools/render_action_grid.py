@@ -58,6 +58,8 @@ def main():
     ap.add_argument("--actions", default=DEFAULT_ACTIONS, help="comma-separated, 9 for a 3x3 grid")
     ap.add_argument("--cols", type=int, default=3)
     ap.add_argument("--seconds", type=float, default=15.0)
+    ap.add_argument("--scale", type=float, default=1.0, help="cell size; 2 with one action gives a single large view")
+    ap.add_argument("--width", type=int, default=1040, help="GIF width in pixels")
     ap.add_argument("--mp4")
     ap.add_argument("--gif")
     args = ap.parse_args()
@@ -68,7 +70,7 @@ def main():
     n = min(n, *(len(g) for g, _, _ in data))
     rows = -(-len(actions) // args.cols)
 
-    cw, ch = 5.4, 2.3                                                       # one cell: depth | CSI | pose
+    cw, ch = 5.4 * args.scale, 2.3 * args.scale   # one cell: depth | CSI | pose
     fig = plt.figure(figsize=(cw * args.cols, ch * rows), dpi=90)
     cells = []
     for i, (a, (gt, csi, depth)) in enumerate(zip(actions, data)):
@@ -79,20 +81,20 @@ def main():
         ax_c = fig.add_axes([x0 + 0.37 * sx, y0 + 0.06 * sy, 0.28 * sx, 0.74 * sy])
         ax_p = fig.add_axes([x0 + 0.64 * sx, y0 + 0.00 * sy, 0.36 * sx, 0.86 * sy], projection="3d")
         fig.text(x0 + 0.5 * sx, y0 + 0.88 * sy, f"{a}  {NAMES[int(a[1:]) - 1]}", ha="center",
-                 fontsize=11, family="serif")
+                 fontsize=11 * args.scale, family="serif")
         im_d = ax_d.imshow(depth[0], cmap="gray", vmin=0, vmax=1, aspect="auto"); ax_d.axis("off")
         im_c = ax_c.imshow(csi[:, :600], aspect="auto", cmap="jet", origin="lower")
         cur = ax_c.axvline(0, color="white", lw=1.2); ax_c.set_xticks([]); ax_c.set_yticks([])
         if i == 0:
-            ax_d.set_title("Depth", fontsize=9, family="serif")
-            ax_c.set_title("CSI amplitude", fontsize=9, family="serif")
+            ax_d.set_title("Depth", fontsize=9 * args.scale, family="serif")
+            ax_c.set_title("CSI amplitude", fontsize=9 * args.scale, family="serif")
         # fixed per-recording axes in camera coordinates: x right, y down, z depth -> plot (x, z, up)
         cx, cz = gt[:n, 0, 0].mean(), gt[:n, 0, 2].mean()
         floor = gt[:n, :, 1].max()
         ax_p.set_xlim(cx - 0.7, cx + 0.7); ax_p.set_ylim(cz - 0.7, cz + 0.7); ax_p.set_zlim(-floor - 0.05, -floor + 1.95)
         ax_p.view_init(elev=10, azim=-80); ax_p.set_box_aspect((1, 1, 1.43), zoom=1.25)
         ax_p.set_xticklabels([]); ax_p.set_yticklabels([]); ax_p.set_zticklabels([])
-        lines = [ax_p.plot([], [], [], color=COLOR, lw=1.8)[0] for _ in BONES]
+        lines = [ax_p.plot([], [], [], color=COLOR, lw=1.8 * args.scale ** 0.5)[0] for _ in BONES]
         cells.append((gt, csi, depth, im_d, im_c, cur, lines))
     w, h = fig.canvas.get_width_height()
 
@@ -101,7 +103,7 @@ def main():
         outputs.append(["-vf", "scale=trunc(iw/2)*2:trunc(ih/2)*2", "-c:v", "libx264", "-crf", "26", "-preset", "slow",
                         "-pix_fmt", "yuv420p", "-movflags", "+faststart", str(Path(args.mp4).resolve())])
     if args.gif:
-        outputs.append(["-vf", "scale=1040:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=64:stats_mode=diff[p];"
+        outputs.append(["-vf", f"scale={args.width}:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=64:stats_mode=diff[p];"
                         "[b][p]paletteuse=dither=bayer:bayer_scale=4:diff_mode=rectangle", "-loop", "0",
                         str(Path(args.gif).resolve())])
     procs = [subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgba", "-s", f"{w}x{h}",
