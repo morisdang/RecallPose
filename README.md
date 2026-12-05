@@ -11,8 +11,8 @@ adapter with residual heads then corrects the frozen predictions.
 [XRoom dataset](https://github.com/morisdang/wifi-csi-3d-pose-dataset) · Paper (coming soon)
 
 <p align="center">
-  <a href="https://morisdang.github.io/RecallPose/"><img src="docs/static/images/recallpose.gif" alt="Depth image, Wi-Fi CSI and the 3D pose estimated by RecallPose for a held-out MM-Fi E04 squat recording" width="640"></a>
-  <br><em>A held-out MM-Fi E04 squat recording: depth image (reference only), Wi-Fi CSI, and the 3D pose estimated from Wi-Fi by RecallPose (green: ground truth; red: prediction). Full video on the <a href="https://morisdang.github.io/RecallPose/">project page</a>.</em>
+  <a href="https://morisdang.github.io/RecallPose/"><img src="docs/static/images/recallpose.gif" alt="Depth image, Wi-Fi CSI and the 3D pose estimated from Wi-Fi for an MM-Fi recording in an unseen environment" width="640"></a>
+  <br><em>An MM-Fi recording in an unseen environment: depth image (reference only), Wi-Fi CSI, and the 3D pose estimated from Wi-Fi. Green: ground truth; red: prediction. Full video on the <a href="https://morisdang.github.io/RecallPose/">project page</a>.</em>
 </p>
 
 ## Install
