@@ -49,8 +49,10 @@ def source_memory(boundary, cfg, trace, target_rids, device):
     """Native features of the retrieved source segments, mixed with the teacher's weights and offsets."""
     rids, seg = [str(r) for r in trace['medoid_rids']], trace['segment_starts']
     segments = [None] * len(rids)
-    for rid, (feats, _, frames) in encode_recordings(boundary, cfg, sorted(set(rids)), device).items():
-        dense = boundary.pooled(feats)
+    for rid in sorted(set(rids)):   # one recording at a time: only the pooled per-joint view is kept
+        inputs, frames = load_recording_inputs(folder(cfg, rid), boundary.family)
+        dense = boundary.pooled(boundary.extract(inputs, device)[0])
+        del inputs
         lookup = {int(f): k for k, f in enumerate(frames)}
         for i in (i for i, r in enumerate(rids) if r == rid):
             # frames a backbone cannot encode (RePos: 0..3) reuse its first encodable frame
